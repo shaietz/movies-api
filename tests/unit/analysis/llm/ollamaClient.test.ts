@@ -40,7 +40,7 @@ describe('OllamaClient', () => {
     expect(clientWith(jest.fn()).model).toBe('qwen2.5:7b');
   });
 
-  it('calls /api/chat with the messages, the schema as format, and temperature 0', async () => {
+  it('calls /api/chat with the messages, the schema as format, and fixed options', async () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValue(jsonResponse({ message: { role: 'assistant', content: '{"ok":true}' } }));
@@ -57,7 +57,7 @@ describe('OllamaClient', () => {
       messages,
       format: schema,
       stream: false,
-      options: { temperature: 0 },
+      options: { temperature: 0, num_ctx: 8192, num_predict: 1024 },
     });
   });
 
