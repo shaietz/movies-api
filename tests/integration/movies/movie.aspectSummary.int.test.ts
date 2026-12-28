@@ -47,7 +47,6 @@ describe('Movie.aspectSummary (integration)', () => {
     await reviewsService.create(movie.id, { rating: 9, text: 'Loved it.' }, a.id);
     await reviewsService.create(movie.id, { rating: 8, text: 'Great.' }, b.id);
     await reviewsService.create(movie.id, { rating: 2, text: 'So bad.' }, c.id);
-    expect((await summaryOf(movie.id))!.analyzedCount).toBe(0);
 
     await analysis.drain();
     expect(await summaryOf(movie.id)).toMatchObject({

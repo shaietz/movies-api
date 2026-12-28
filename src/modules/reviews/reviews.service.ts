@@ -2,6 +2,7 @@ import { AppError } from '../../shared/errors/AppError';
 import type { AuthUser } from '../../shared/types/express';
 import { buildPaginated, type Paginated } from '../../shared/utils/pagination';
 import { MovieModel } from '../movies/movie.model';
+import { recalculateMovieStats } from './movieStats';
 import { planAnalysisOnEdit } from '../analysis/analysis.plan';
 import { reviewAnalysisService } from '../analysis/reviewAnalysis.service';
 import { ReviewModel, type ReviewDocument } from './review.model';
@@ -35,21 +36,6 @@ const isAuthor = (review: ReviewDocument, actor: AuthUser) => String(review.user
 
 async function ensureMovieExists(movieId: string): Promise<void> {
   if (!(await MovieModel.exists({ _id: movieId }))) throw AppError.notFound('Movie');
-}
-
-export interface RatingStats {
-  ratingAverage: number;
-  reviewCount: number;
-}
-
-/** Pure helper for the rating stats. Rounded to one decimal; 0 when there are no reviews. */
-export function calculateRatingStats(ratings: number[]): RatingStats {
-  const reviewCount = ratings.length;
-  if (reviewCount === 0) return { ratingAverage: 0, reviewCount: 0 };
-
-  const sum = ratings.reduce((total, rating) => total + rating, 0);
-  const ratingAverage = Math.round((sum / reviewCount) * 10) / 10;
-  return { ratingAverage, reviewCount };
 }
 
 /**
@@ -116,8 +102,10 @@ export const reviewsService = {
     if (plan === 'reanalyze') review.set('analysis', reviewAnalysisService.pendingFor(review.text));
     await review.save();
 
-    // Only the rating affects the movie stats.
-    if (input.rating !== undefined) await this.recalculateMovieStats(String(review.movie));
+    // The rating changes the rating stats; a new text takes the old analysis out of the summary.
+    if (input.rating !== undefined || plan === 'reanalyze') {
+      await this.recalculateMovieStats(String(review.movie));
+    }
 
     if (plan === 'reanalyze') reviewAnalysisService.schedule(review.id);
     if (plan === 'recompute-mismatch') {
@@ -144,8 +132,8 @@ export const reviewsService = {
    * the stats can never drift, whatever happened before.
    */
   async recalculateMovieStats(movieId: string): Promise<void> {
-    const reviews = await ReviewModel.find({ movie: movieId }, { rating: 1, _id: 0 }).lean();
-    const stats = calculateRatingStats(reviews.map((r) => r.rating));
-    await MovieModel.updateOne({ _id: movieId }, { $set: stats });
+    await recalculateMovieStats(movieId);
   },
 };
+
+export { calculateRatingStats, type RatingStats } from './movieStats';

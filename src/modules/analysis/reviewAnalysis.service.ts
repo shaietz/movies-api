@@ -1,4 +1,5 @@
 import { env } from '../../config/env';
+import { recalculateMovieStats } from '../reviews/movieStats';
 import { ReviewModel } from '../reviews/review.model';
 import { textHash } from './analysis.plan';
 import type { AnalyzerOutput } from './analysis.schema';
@@ -59,9 +60,15 @@ export const reviewAnalysisService = {
 
   /** Analyses one review whose analysis is pending. */
   async run(reviewId: string): Promise<void> {
-    const review = await ReviewModel.findById(reviewId, { text: 1, rating: 1, analysis: 1 }).lean();
+    const review = await ReviewModel.findById(reviewId, {
+      movie: 1,
+      text: 1,
+      rating: 1,
+      analysis: 1,
+    }).lean();
     if (review?.analysis?.status !== 'pending') return;
     const hash = review.analysis.textHash;
+    const movieId = String(review.movie);
 
     let analyzer: ReviewAnalyzer;
     let output: AnalyzerOutput;
@@ -77,6 +84,7 @@ export const reviewAnalysisService = {
           $unset: { 'analysis.result': 1, 'analysis.analyzedAt': 1 },
         },
       );
+      await recalculateMovieStats(movieId);
       return;
     }
 
@@ -107,7 +115,10 @@ export const reviewAnalysisService = {
           },
         },
       );
-      if (written.matchedCount === 1) return;
+      if (written.matchedCount === 1) {
+        await recalculateMovieStats(movieId);
+        return;
+      }
     }
   },
 
