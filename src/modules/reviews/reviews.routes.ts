@@ -48,8 +48,52 @@ export const reviewsRouter = Router();
  *               properties:
  *                 id: { type: string }
  *                 username: { type: string }
+ *             analysis: { $ref: '#/components/schemas/ReviewAnalysis' }
  *             createdAt: { type: string, format: date-time }
  *             updatedAt: { type: string, format: date-time }
+ *     AspectResult:
+ *       type: object
+ *       properties:
+ *         sentiment: { type: string, enum: [positive, negative, mixed, not_mentioned] }
+ *         quote: { type: string, nullable: true, description: The words from the review that support it; null when not mentioned. }
+ *     ReviewAnalysis:
+ *       type: object
+ *       description: >
+ *         Filled in in the background after the review is saved. Absent on reviews that were never analysed.
+ *         pending until the job runs, then done (with result) or failed (with failure).
+ *       properties:
+ *         status: { type: string, enum: [pending, done, failed] }
+ *         analyzer: { type: string, enum: [rules, llm-basic, llm-improved] }
+ *         model: { type: string, example: 'qwen2.5:7b' }
+ *         analyzedAt: { type: string, format: date-time }
+ *         result:
+ *           type: object
+ *           properties:
+ *             aspects:
+ *               type: object
+ *               properties:
+ *                 acting: { $ref: '#/components/schemas/AspectResult' }
+ *                 plot: { $ref: '#/components/schemas/AspectResult' }
+ *                 directing: { $ref: '#/components/schemas/AspectResult' }
+ *                 cinematography: { $ref: '#/components/schemas/AspectResult' }
+ *                 music: { $ref: '#/components/schemas/AspectResult' }
+ *             spoiler:
+ *               type: object
+ *               properties:
+ *                 isSpoiler: { type: boolean }
+ *                 reason: { type: string }
+ *             overallSentiment: { type: string, enum: [positive, negative, mixed, neutral] }
+ *             mismatch:
+ *               type: object
+ *               description: Whether the rating contradicts the text. Computed in code from overallSentiment and the rating.
+ *               properties:
+ *                 isMismatch: { type: boolean }
+ *                 reason: { type: string }
+ *         failure:
+ *           type: object
+ *           properties:
+ *             code: { type: string, enum: [MODEL_UNAVAILABLE, TIMEOUT, INVALID_OUTPUT, INTERNAL] }
+ *             message: { type: string }
  *     ReviewResponse:
  *       type: object
  *       properties:
