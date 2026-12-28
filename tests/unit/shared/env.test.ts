@@ -32,3 +32,39 @@ describe('env: ANALYZER', () => {
     expect(() => loadEnv({ ANALYZER: 'gpt' })).toThrow('Invalid environment configuration');
   });
 });
+
+describe('env: Ollama', () => {
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('has defaults for a local Ollama', () => {
+    const env = loadEnv({
+      OLLAMA_URL: undefined,
+      OLLAMA_MODEL: undefined,
+      LLM_TIMEOUT_MS: undefined,
+    });
+    expect(env.OLLAMA_URL).toBe('http://127.0.0.1:11434');
+    expect(env.OLLAMA_MODEL).toBe('qwen2.5:7b');
+    expect(env.LLM_TIMEOUT_MS).toBe(60_000);
+  });
+
+  it('reads the settings from the environment', () => {
+    const env = loadEnv({
+      OLLAMA_URL: 'http://ollama:11434',
+      OLLAMA_MODEL: 'llama3.1:8b',
+      LLM_TIMEOUT_MS: '5000',
+    });
+    expect(env).toMatchObject({
+      OLLAMA_URL: 'http://ollama:11434',
+      OLLAMA_MODEL: 'llama3.1:8b',
+      LLM_TIMEOUT_MS: 5000,
+    });
+  });
+
+  it.each([
+    ['a URL that is not a URL', { OLLAMA_URL: 'not a url' }],
+    ['a timeout that is not a positive number', { LLM_TIMEOUT_MS: '0' }],
+  ])('rejects %s', (_label, vars) => {
+    expect(() => loadEnv(vars)).toThrow('Invalid environment configuration');
+  });
+});
