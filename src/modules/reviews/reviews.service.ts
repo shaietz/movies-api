@@ -2,6 +2,8 @@ import { AppError } from '../../shared/errors/AppError';
 import type { AuthUser } from '../../shared/types/express';
 import { buildPaginated, type Paginated } from '../../shared/utils/pagination';
 import { MovieModel } from '../movies/movie.model';
+import { planAnalysisOnEdit } from '../analysis/analysis.plan';
+import { reviewAnalysisService } from '../analysis/reviewAnalysis.service';
 import { ReviewModel, type ReviewDocument } from './review.model';
 import type {
   CreateReviewInput,
@@ -84,7 +86,12 @@ export const reviewsService = {
 
     let review: ReviewDocument;
     try {
-      review = await ReviewModel.create({ ...input, movie: movieId, user: userId });
+      review = await ReviewModel.create({
+        ...input,
+        movie: movieId,
+        user: userId,
+        analysis: reviewAnalysisService.pendingFor(input.text),
+      });
     } catch (err) {
       // Rely on the unique (movie, user) index rather than a "find first" check, so two
       // simultaneous requests from the same user can't both get through.
@@ -93,6 +100,8 @@ export const reviewsService = {
     }
 
     await this.recalculateMovieStats(movieId);
+    // Analysed in the background: the review is saved whether or not the model is available.
+    reviewAnalysisService.schedule(review.id);
     return review.populate('user', AUTHOR_FIELDS);
   },
 
@@ -101,10 +110,20 @@ export const reviewsService = {
     const review = await findReviewOrThrow(id);
     if (!isAuthor(review, actor)) throw AppError.forbidden('You can only edit your own review');
 
+    const before = { text: review.text, rating: review.rating, status: review.analysis?.status };
     review.set(input);
+    const plan = planAnalysisOnEdit(before, { text: review.text, rating: review.rating });
+    if (plan === 'reanalyze') review.set('analysis', reviewAnalysisService.pendingFor(review.text));
     await review.save();
+
     // Only the rating affects the movie stats.
     if (input.rating !== undefined) await this.recalculateMovieStats(String(review.movie));
+
+    if (plan === 'reanalyze') reviewAnalysisService.schedule(review.id);
+    if (plan === 'recompute-mismatch') {
+      await reviewAnalysisService.recomputeMismatch(review.id);
+      return this.getById(review.id);
+    }
     return review.populate('user', AUTHOR_FIELDS);
   },
 
