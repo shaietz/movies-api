@@ -8,6 +8,7 @@
 import * as os from 'os';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { reviewAnalysisService } from '../../src/modules/analysis/reviewAnalysis.service';
 
 let memoryServer: MongoMemoryServer | undefined;
 
@@ -23,6 +24,8 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
+  // Saving a review queues a background analysis: let it finish before the data is wiped.
+  await reviewAnalysisService.drain();
   const collections = (await mongoose.connection.db?.collections()) ?? [];
   await Promise.all(collections.map((c) => c.deleteMany({})));
 });
