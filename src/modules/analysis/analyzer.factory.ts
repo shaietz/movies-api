@@ -4,6 +4,7 @@ import { createLlmClient } from './llm/createLlmClient';
 import type { LlmClient } from './llm/llmClient';
 import { LlmReviewAnalyzer } from './llm/llmReview.analyzer';
 import { basicPrompt } from './llm/prompts/basic.prompt';
+import { improvedPrompt } from './llm/prompts/improved.prompt';
 import { RulesAnalyzer } from './rules/rules.analyzer';
 
 /**
@@ -17,6 +18,6 @@ export function createAnalyzer(name: AnalyzerName, llmClient?: LlmClient): Revie
     case 'llm-basic':
       return new LlmReviewAnalyzer(llmClient ?? createLlmClient(env), basicPrompt);
     case 'llm-improved':
-      throw new Error(`ANALYZER=${name} is not implemented yet`);
+      return new LlmReviewAnalyzer(llmClient ?? createLlmClient(env), improvedPrompt);
   }
 }

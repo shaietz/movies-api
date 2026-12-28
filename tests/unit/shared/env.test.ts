@@ -1,3 +1,6 @@
+// Keep the developer's own .env out of these tests: it would hide the defaults.
+jest.mock('dotenv', () => ({ config: jest.fn() }));
+
 /** Loads src/config/env with the given variables, without leaking them to other tests. */
 function loadEnv(vars: Record<string, string | undefined>) {
   const saved = { ...process.env };

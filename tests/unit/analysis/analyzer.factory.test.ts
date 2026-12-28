@@ -13,18 +13,14 @@ describe('createAnalyzer', () => {
     expect(analyzer.name).toBe('rules');
   });
 
-  it('returns the LLM analyzer with the basic prompt for ANALYZER=llm-basic', () => {
-    const analyzer = createAnalyzer('llm-basic', client);
+  it.each(['llm-basic', 'llm-improved'] as const)('returns the LLM analyzer for %s', (name) => {
+    const analyzer = createAnalyzer(name, client);
     expect(analyzer).toBeInstanceOf(LlmReviewAnalyzer);
-    expect(analyzer.name).toBe('llm-basic');
+    expect(analyzer.name).toBe(name);
     expect(analyzer.model).toBe('fake-model');
   });
 
-  it('uses the configured model when no client is given', () => {
-    expect(createAnalyzer('llm-basic').model).toBe(env.OLLAMA_MODEL);
-  });
-
-  it('fails clearly for llm-improved, not built yet', () => {
-    expect(() => createAnalyzer('llm-improved', client)).toThrow('not implemented yet');
+  it.each(['llm-basic', 'llm-improved'] as const)('%s uses the configured model', (name) => {
+    expect(createAnalyzer(name).model).toBe(env.OLLAMA_MODEL);
   });
 });
