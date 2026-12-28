@@ -1,0 +1,20 @@
+# Run it with `npm run eval`, not directly: see eval/README.md.
+description: Review analysis - rules vs basic prompt vs improved prompt
+prompts:
+  # The analyzers build their own prompts; this is only a label in the results.
+  - 'Review {{id}}, rated {{rating}}: {{text}}'
+providers:
+  - id: file://promptfoo/provider.ts
+    label: rules
+    config: { analyzer: rules }
+  - id: file://promptfoo/provider.ts
+    label: llm-basic
+    config: { analyzer: llm-basic }
+  - id: file://promptfoo/provider.ts
+    label: llm-improved
+    config: { analyzer: llm-improved }
+tests: file://promptfoo/tests.ts
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://promptfoo/assert.ts
