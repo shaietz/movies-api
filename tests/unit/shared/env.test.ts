@@ -4,8 +4,10 @@ function loadEnv(vars: Record<string, string | undefined>) {
   Object.assign(process.env, vars);
   for (const [key, value] of Object.entries(vars)) if (value === undefined) delete process.env[key];
   try {
-    let loaded: typeof import('../../../src/config/env');
+    let loaded: typeof import('../../../src/config/env') | undefined;
     jest.isolateModules(() => {
+      // A fresh copy of the module, so it re-reads process.env.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       loaded = require('../../../src/config/env');
     });
     return loaded!.env;
