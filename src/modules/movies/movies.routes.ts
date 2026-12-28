@@ -41,8 +41,32 @@ export const moviesRouter = Router();
  *             createdBy: { type: string, description: Id of the admin who added the movie }
  *             ratingAverage: { type: number, example: 8.4, description: Average review rating (0 if no reviews) }
  *             reviewCount: { type: integer, example: 12 }
+ *             aspectSummary: { $ref: '#/components/schemas/AspectSummary' }
  *             createdAt: { type: string, format: date-time }
  *             updatedAt: { type: string, format: date-time }
+ *     AspectCounts:
+ *       type: object
+ *       properties:
+ *         positive: { type: integer, example: 14 }
+ *         negative: { type: integer, example: 3 }
+ *         mixed: { type: integer, example: 1 }
+ *     AspectSummary:
+ *       type: object
+ *       description: >
+ *         What the reviews say about each aspect, e.g. "Acting: 14 positive, 3 negative".
+ *         Counts only reviews with a finished analysis (analyzedCount out of reviewCount);
+ *         reviews still pending, failed or never analysed are left out.
+ *       properties:
+ *         analyzedCount: { type: integer, example: 18 }
+ *         spoilerCount: { type: integer, example: 2, description: Analysed reviews that reveal a major plot detail }
+ *         aspects:
+ *           type: object
+ *           properties:
+ *             acting: { $ref: '#/components/schemas/AspectCounts' }
+ *             plot: { $ref: '#/components/schemas/AspectCounts' }
+ *             directing: { $ref: '#/components/schemas/AspectCounts' }
+ *             cinematography: { $ref: '#/components/schemas/AspectCounts' }
+ *             music: { $ref: '#/components/schemas/AspectCounts' }
  *     MovieResponse:
  *       type: object
  *       properties:
