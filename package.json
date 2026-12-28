@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "seed:admin": "ts-node-dev --transpile-only scripts/seed-admin.ts",
     "seed:sample": "ts-node-dev --transpile-only scripts/seed-sample.ts",
+    "analyze:retry": "ts-node-dev --transpile-only scripts/analyze-retry.ts",
     "test": "jest",
     "test:unit": "jest --selectProjects unit",
     "test:integration": "jest --selectProjects integration",
