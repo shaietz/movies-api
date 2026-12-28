@@ -1,5 +1,6 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { RATING_MAX, RATING_MIN } from '../../shared/constants/movies';
+import { reviewAnalysisSchema } from './review.analysis.schema';
 
 const reviewSchema = new Schema(
   {
@@ -13,6 +14,7 @@ const reviewSchema = new Schema(
       validate: { validator: Number.isInteger, message: 'Rating must be an integer' },
     },
     text: { type: String, trim: true, maxlength: 5000, default: '' },
+    analysis: { type: reviewAnalysisSchema, default: undefined },
   },
   {
     timestamps: true,
@@ -21,6 +23,8 @@ const reviewSchema = new Schema(
         ret.id = String(ret._id);
         delete ret._id;
         delete ret.__v;
+        // Internal bookkeeping, not part of the API.
+        if (ret.analysis) delete (ret.analysis as Record<string, unknown>).textHash;
         return ret;
       },
     },

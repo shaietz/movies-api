@@ -9,6 +9,13 @@ import type { AnalyzerOutput } from './analysis.schema';
 export const ANALYZER_NAMES = ['rules', 'llm-basic', 'llm-improved'] as const;
 export type AnalyzerName = (typeof ANALYZER_NAMES)[number];
 
+/**
+ * The analysis stored on a review: pending until the background job runs,
+ * then done (with a result) or failed (with the reason). A review that was never analysed has none.
+ */
+export const ANALYSIS_STATUSES = ['pending', 'done', 'failed'] as const;
+export type AnalysisStatus = (typeof ANALYSIS_STATUSES)[number];
+
 export interface AnalyzeInput {
   text: string;
   rating: number;
