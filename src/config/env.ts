@@ -14,6 +14,10 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('1d'),
   // Which review analyzer runs. Defaults to the rule-based one, which needs no model.
   ANALYZER: z.enum(ANALYZER_NAMES).default('rules'),
+  // The local model used by the LLM analyzers.
+  OLLAMA_URL: z.url().default('http://127.0.0.1:11434'),
+  OLLAMA_MODEL: z.string().min(1).default('qwen2.5:7b'),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
 });
 
 const parsed = envSchema.safeParse(process.env);
