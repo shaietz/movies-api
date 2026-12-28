@@ -1,6 +1,15 @@
 import { AnalysisError } from '../analysis.types';
 import type { LlmClient, LlmRequest } from './llmClient';
 
+/**
+ * Room for the prompt and the answer together. Ollama's own default depends on the machine, and
+ * it silently cuts a prompt that doesn't fit. The largest case is the few-shot prompt plus a
+ * 5000-character review in a language that needs many tokens, such as Hebrew.
+ */
+const CONTEXT_TOKENS = 8192;
+/** A full analysis needs a few hundred tokens. This stops an answer that never ends. */
+const MAX_ANSWER_TOKENS = 1024;
+
 export interface OllamaClientOptions {
   baseUrl: string;
   model: string;
@@ -35,7 +44,7 @@ export class OllamaClient implements LlmClient {
       format: schema,
       stream: false,
       // Same input, same answer, as far as the model allows: needed for a fair comparison.
-      options: { temperature: 0 },
+      options: { temperature: 0, num_ctx: CONTEXT_TOKENS, num_predict: MAX_ANSWER_TOKENS },
     });
 
     const body = await this.readJson(response);

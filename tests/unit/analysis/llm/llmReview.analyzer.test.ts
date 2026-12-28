@@ -154,6 +154,10 @@ describe('LlmReviewAnalyzer', () => {
 });
 
 describe('basicPrompt', () => {
+  it('tells the model to rely on the review alone', () => {
+    expect(basicPrompt.buildMessages(TEXT)[0].content).toContain('Use only the review text');
+  });
+
   it('keeps the instructions and the review in separate messages', () => {
     const [system, user] = basicPrompt.buildMessages(TEXT);
     expect(system.role).toBe('system');

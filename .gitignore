@@ -3,3 +3,5 @@ node_modules/
 dist/
 coverage/
 !.env.example
+eval/results/partial/
+promptfoo.tmp.json
