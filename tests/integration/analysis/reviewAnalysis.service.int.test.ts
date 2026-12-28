@@ -135,14 +135,14 @@ describe('reviewAnalysisService.recomputeMismatch (integration)', () => {
     analysis.useAnalyzer(analyzer);
     const id = await pendingReview('Great acting.', 8);
     await analysis.run(id);
-    expect((await storedAnalysis(id))!.result!.mismatch.isMismatch).toBe(false);
+    expect((await storedAnalysis(id))!.result!.mismatch!.isMismatch).toBe(false);
 
     await ReviewModel.updateOne({ _id: id }, { rating: 1 });
     await analysis.recomputeMismatch(id);
 
     const stored = await storedAnalysis(id);
-    expect(stored!.result!.mismatch.isMismatch).toBe(true);
-    expect(stored!.result!.aspects.acting.sentiment).toBe('positive');
+    expect(stored!.result!.mismatch!.isMismatch).toBe(true);
+    expect(stored!.result!.aspects!.acting!.sentiment).toBe('positive');
     expect(analyzer.calls).toHaveLength(1);
   });
 });
